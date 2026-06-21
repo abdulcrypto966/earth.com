@@ -1,0 +1,3908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Earth.com - Pakistan's #1 Luxury Real Estate Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --royal-blue: #0a1f3f;
+            --royal-blue-light: #0f2b5a;
+            --sky-blue: #87CEEB;
+            --sky-blue-dark: #56b4d3;
+            --light-blue: #ADD8E6;
+            --sea-green: #00B894;
+            --sea-green-dark: #00856A;
+            --sea-green-light: #55EFC4;
+            --gold: #D4AF37;
+            --gold-light: #F0D68A;
+            --gold-dark: #B8960C;
+            --cream: #FFF8E7;
+            --white: #ffffff;
+            --black: #0a0a0a;
+            --dark-text: #1a1a2e;
+            --glass: rgba(255, 255, 255, 0.08);
+            --scene-depth: 800px;
+        }
+
+        /* ===== 3D GLOBE ===== */
+        .globe-3d {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            perspective: 600px;
+        }
+        .globe-3d .sphere {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: spinGlobe 12s linear infinite;
+        }
+        .globe-3d .sphere .ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 1.5px solid;
+            transform-style: preserve-3d;
+            transform: translate(-50%, -50%);
+        }
+        .globe-3d .sphere .ring:nth-child(1) {
+            border-color: var(--gold);
+            transform: translate(-50%, -50%) rotateX(0deg);
+        }
+        .globe-3d .sphere .ring:nth-child(2) {
+            border-color: var(--sea-green);
+            transform: translate(-50%, -50%) rotateX(60deg);
+        }
+        .globe-3d .sphere .ring:nth-child(3) {
+            border-color: var(--light-blue);
+            transform: translate(-50%, -50%) rotateX(120deg);
+        }
+        .globe-3d .sphere .ring:nth-child(4) {
+            border-color: var(--gold);
+            transform: translate(-50%, -50%) rotateY(60deg);
+        }
+        .globe-3d .sphere .ring:nth-child(5) {
+            border-color: var(--sea-green);
+            transform: translate(-50%, -50%) rotateY(120deg);
+        }
+        .globe-3d .sphere .core {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--gold), var(--gold-dark));
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 40px rgba(212,175,55,0.3), 0 0 80px rgba(0,184,148,0.1);
+        }
+        @keyframes spinGlobe {
+            0% { transform: rotateX(-20deg) rotateY(0deg); }
+            100% { transform: rotateX(-20deg) rotateY(360deg); }
+        }
+        .globe-3d .glow-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 260px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse, rgba(212,175,55,0.15), transparent);
+            transform: translate(-50%, -50%) rotateX(80deg);
+            animation: pulseGlow 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes pulseGlow {
+            0%,100% { opacity: 0.5; transform: translate(-50%, -50%) rotateX(80deg) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) rotateX(80deg) scale(1.1); }
+        }
+
+        /* ===== 360 REAL VIEWER (Skybox) ===== */
+        .view360-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .view360-overlay.open {
+            display: flex;
+        }
+        .view360-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            background: #000;
+        }
+        .view360-skybox {
+            width: 100%;
+            height: 100%;
+            perspective: 1px;
+            perspective-origin: 50% 50%;
+            cursor: grab;
+            position: relative;
+        }
+        .view360-skybox:active {
+            cursor: grabbing;
+        }
+        .view360-skybox .skybox-scene {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: none;
+        }
+        .view360-skybox .skybox-scene .cube-face {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 200vh;
+            height: 200vh;
+            margin-top: -100vh;
+            margin-left: -100vh;
+            background-size: cover;
+            background-position: center;
+            backface-visibility: hidden;
+            transform-style: preserve-3d;
+        }
+        .view360-skybox .skybox-scene .cube-face.front  { transform: translateZ(-100vh); }
+        .view360-skybox .skybox-scene .cube-face.back   { transform: rotateY(180deg) translateZ(-100vh); }
+        .view360-skybox .skybox-scene .cube-face.right  { transform: rotateY(90deg) translateZ(-100vh); }
+        .view360-skybox .skybox-scene .cube-face.left   { transform: rotateY(-90deg) translateZ(-100vh); }
+        .view360-skybox .skybox-scene .cube-face.top    { transform: rotateX(90deg) translateZ(-100vh); }
+        .view360-skybox .skybox-scene .cube-face.bottom { transform: rotateX(-90deg) translateZ(-100vh); }
+        .view360-hud {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+        .view360-hud p {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: rgba(0,0,0,0.5);
+            padding: 8px 24px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+        }
+        .view360-hud .compass {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-top: 12px;
+            pointer-events: auto;
+        }
+        .view360-hud .compass span {
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+        .view360-hud .compass span.active {
+            background: var(--gold);
+            width: 16px;
+            border-radius: 2px;
+        }
+        .view360-close {
+            position: absolute;
+            top: 25px; right: 30px;
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6);
+            font-size: 1.8rem;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            line-height: 1;
+        }
+        .view360-close:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+            transform: scale(1.1);
+        }
+        .view360-title {
+            position: absolute;
+            top: 25px; left: 30px;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .view360-title h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: var(--white);
+            text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+        }
+        .view360-title span {
+            font-size: 0.75rem;
+            color: var(--gold);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .view360-zoom {
+            position: absolute;
+            bottom: 100px;
+            right: 30px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .view360-zoom button {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.6);
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        .view360-zoom button:hover {
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+        .view360-fov {
+            position: absolute;
+            bottom: 100px;
+            right: 90px;
+            width: 4px;
+            height: 120px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            z-index: 20;
+        }
+        .view360-fov .indicator {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 60%;
+            background: linear-gradient(to top, var(--gold), transparent);
+            border-radius: 2px;
+            transition: height 0.2s;
+        }
+        .view360-logo {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            z-index: 20;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: rgba(255,255,255,0.08);
+            letter-spacing: 4px;
+            pointer-events: none;
+        }
+        .btn-360 {
+            position: absolute;
+            top: 15px; right: 15px;
+            padding: 8px 16px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid var(--gold);
+            border-radius: 20px;
+            color: var(--gold);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            font-family: 'Montserrat', sans-serif;
+        }
+        .btn-360:hover {
+            background: var(--gold);
+            color: var(--royal-blue);
+            transform: scale(1.05);
+        }
+
+        /* ===== 3D VIP MODAL ===== */
+        .modal-overlay.vip .modal {
+            transform-style: preserve-3d;
+            animation: vipModalIn 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            border: 2px solid rgba(212,175,55,0.3);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 40px rgba(212,175,55,0.1), inset 0 0 40px rgba(212,175,55,0.03);
+            position: relative;
+            overflow: hidden;
+        }
+        .modal-overlay.vip .modal::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px;
+            right: -2px; bottom: -2px;
+            border-radius: 26px;
+            background: linear-gradient(45deg, var(--gold), var(--sea-green), var(--gold), var(--light-blue), var(--gold));
+            background-size: 400% 400%;
+            z-index: -1;
+            animation: vipBorderGlow 4s ease infinite;
+        }
+        .modal-overlay.vip .modal::after {
+            content: '\2655';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.2rem;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(212,175,55,0.5), 0 0 40px rgba(212,175,55,0.2);
+            z-index: 1;
+            animation: vipCrownFloat 2s ease-in-out infinite;
+        }
+        @keyframes vipBorderGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes vipCrownFloat {
+            0%,100% { transform: translateX(-50%) translateY(0) scale(1); }
+            50% { transform: translateX(-50%) translateY(-5px) scale(1.05); }
+        }
+        @keyframes vipModalIn {
+            0% {
+                opacity: 0;
+                transform: perspective(1200px) rotateX(15deg) rotateY(-10deg) translateY(50px) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1);
+            }
+        }
+        .modal-overlay.vip {
+            perspective: 1200px;
+        }
+        .modal-overlay.vip.open {
+            display: flex;
+        }
+        .vip-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: vipParticle 2s ease-out forwards;
+            z-index: 999999;
+        }
+        @keyframes vipParticle {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
+        .modal-overlay.vip .modal h2 {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.2rem;
+        }
+        .modal-overlay.vip .modal p.sub {
+            color: rgba(255,255,255,0.3);
+        }
+        .modal-overlay.vip .form-group input:focus,
+        .modal-overlay.vip .form-group select:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 25px rgba(212,175,55,0.15);
+        }
+        .modal-overlay.vip .btn-primary {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            position: relative;
+            overflow: hidden;
+        }
+        .modal-overlay.vip .btn-primary::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: vipBtnShine 3s ease-in-out infinite;
+        }
+        @keyframes vipBtnShine {
+            0% { transform: rotate(45deg) translateX(-100%); }
+            100% { transform: rotate(45deg) translateX(100%); }
+        }
+        .modal-overlay.vip .switch-link a {
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        /* ===== 3D FLOATING CUBES ===== */
+        .scene-3d {
+            perspective: var(--scene-depth);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .cube-3d {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            transform-style: preserve-3d;
+            animation: floatCube 12s ease-in-out infinite;
+        }
+        .cube-3d .face {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 1px solid;
+            opacity: 0.15;
+            backface-visibility: hidden;
+        }
+        .cube-3d .face.front  { transform: translateZ(20px); border-color: var(--gold); }
+        .cube-3d .face.back   { transform: rotateY(180deg) translateZ(20px); border-color: var(--sea-green); }
+        .cube-3d .face.right  { transform: rotateY(90deg) translateZ(20px); border-color: var(--light-blue); }
+        .cube-3d .face.left   { transform: rotateY(-90deg) translateZ(20px); border-color: var(--gold); }
+        .cube-3d .face.top    { transform: rotateX(90deg) translateZ(20px); border-color: var(--sea-green); }
+        .cube-3d .face.bottom { transform: rotateX(-90deg) translateZ(20px); border-color: var(--light-blue); }
+
+        @keyframes floatCube {
+            0%,100% { transform: translateY(0px) rotateX(0deg) rotateY(0deg); }
+            25% { transform: translateY(-30px) rotateX(90deg) rotateY(45deg); }
+            50% { transform: translateY(10px) rotateX(180deg) rotateY(90deg); }
+            75% { transform: translateY(-20px) rotateX(270deg) rotateY(135deg); }
+        }
+
+        /* ===== 3D TILT CARDS ===== */
+        .tilt-3d {
+            perspective: 1200px;
+        }
+        .tilt-3d .tilt-inner {
+            transition: transform 0.1s ease;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+        .tilt-3d .tilt-inner:hover {
+            transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+        }
+        .tilt-3d .tilt-shine {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), rgba(255,255,255,0.06) 0%, transparent 60%);
+            z-index: 3;
+            transition: opacity 0.3s;
+        }
+
+        /* ===== 3D PARALLAX HERO ===== */
+        .parallax-layer {
+            transition: transform 0.1s ease-out;
+            will-change: transform;
+        }
+        .parallax-deep {
+            transition: transform 0.15s ease-out;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--royal-blue);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        .luxury-text {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .gold-text {
+            color: var(--gold);
+        }
+
+        .sky-text {
+            color: var(--sky-blue);
+        }
+
+        .light-blue-text {
+            color: var(--light-blue);
+        }
+
+        .sea-green-text {
+            color: var(--sea-green);
+        }
+
+        /* ===== PRELOADER ===== */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--royal-blue);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            transition: opacity 0.8s ease;
+        }
+        #preloader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .loader-content {
+            text-align: center;
+        }
+        .loader-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            color: var(--gold);
+            letter-spacing: 8px;
+            animation: pulseGold 1.5s ease-in-out infinite;
+        }
+        .loader-content p {
+            color: var(--sky-blue);
+            font-size: 0.9rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+        .loader-bar {
+            width: 200px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            margin: 20px auto 0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .loader-bar-inner {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold), var(--sky-blue), var(--sea-green));
+            animation: loadBar 2s ease-in-out forwards;
+        }
+        @keyframes loadBar {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        @keyframes pulseGold {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* ===== PARTICLES BG ===== */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            background: transparent;
+        }
+        .navbar.scrolled {
+            background: rgba(10, 31, 63, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 60px;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+        .nav-logo .logo-icon {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-logo .logo-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(212,175,55,0.2), transparent);
+            animation: rotateGlow 4s linear infinite;
+        }
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .nav-logo .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            color: var(--white);
+            letter-spacing: 3px;
+        }
+        .nav-logo .logo-text span {
+            color: var(--gold);
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 35px;
+            align-items: center;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: var(--white);
+            font-size: 0.85rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover {
+            color: var(--gold);
+        }
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        .nav-links .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--royal-blue) !important;
+            padding: 10px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        .nav-links .btn-gold::after {
+            display: none;
+        }
+        .nav-links .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--royal-blue) !important;
+            padding: 10px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        .nav-links .btn-gold::after {
+            display: none;
+        }
+        .nav-links .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212,175,55,0.4);
+        }
+        .nav-links .btn-sea {
+            background: linear-gradient(135deg, var(--sea-green), var(--sea-green-dark));
+            color: var(--white) !important;
+            padding: 10px 28px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        .nav-links .btn-sea::after {
+            display: none;
+        }
+        .nav-links .btn-sea:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,184,148,0.4);
+        }
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 6px;
+        }
+        .menu-toggle span {
+            width: 30px;
+            height: 2px;
+            background: var(--gold);
+            transition: all 0.3s ease;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .hero-bg .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+        .hero-bg .slide.active {
+            opacity: 1;
+        }
+        .hero-bg .slide::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10,31,63,0.85) 0%, rgba(0,184,148,0.15) 50%, rgba(10,31,63,0.85) 100%);
+        }
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 0%, var(--royal-blue) 100%);
+            opacity: 0.3;
+        }
+        .hero-content {
+            text-align: center;
+            max-width: 1000px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 30px;
+            border: 1px solid var(--gold);
+            border-radius: 30px;
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            background: linear-gradient(135deg, rgba(212,175,55,0.08), rgba(0,184,148,0.05));
+        }
+        .hero-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+        .hero-content h1 .highlight {
+            background: linear-gradient(135deg, var(--gold), var(--sea-green-light), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-content p {
+            font-size: 1.1rem;
+            color: var(--light-blue);
+            font-weight: 300;
+            letter-spacing: 1px;
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            padding: 16px 45px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--royal-blue);
+            border: none;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(212,175,55,0.35);
+        }
+        .btn-outline {
+            padding: 16px 45px;
+            background: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-decoration: none;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+        }
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: translateY(-3px);
+        }
+
+        /* ===== SEARCH BAR ===== */
+        .search-section {
+            position: relative;
+            z-index: 2;
+            margin-top: -80px;
+            padding: 0 60px;
+        }
+        .search-container {
+            background: rgba(15, 43, 90, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px 50px;
+            border: 1px solid rgba(212,175,55,0.15);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(0,184,148,0.05);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .search-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 20px;
+        }
+        .search-tab {
+            padding: 8px 25px;
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.5);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 20px;
+        }
+        .search-tab.active {
+            background: linear-gradient(135deg, rgba(212,175,55,0.15), rgba(0,184,148,0.1));
+            color: var(--gold);
+        }
+        .search-tab:hover {
+            color: var(--gold);
+        }
+        .search-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+        .search-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .search-group label {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        .search-group select,
+        .search-group input {
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.3s ease;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+        }
+        .search-group select option {
+            background: var(--royal-blue);
+            color: var(--white);
+        }
+        .search-group select:focus,
+        .search-group input:focus {
+            border-color: var(--sea-green);
+            box-shadow: 0 0 20px rgba(0,184,148,0.15);
+        }
+        .search-btn {
+            padding: 14px 35px;
+            background: linear-gradient(135deg, var(--gold), var(--sea-green));
+            color: var(--royal-blue);
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            height: 100%;
+        }
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,184,148,0.3);
+        }
+
+        /* ===== STATS ===== */
+        .stats {
+            padding: 100px 60px 60px;
+            position: relative;
+            z-index: 1;
+        }
+        .stats-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+        .stat-card {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), var(--sea-green), var(--light-blue), transparent);
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(212,175,55,0.2);
+        }
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--gold), var(--sea-green-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-label {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 8px;
+            font-weight: 400;
+        }
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            opacity: 0.6;
+        }
+
+        /* ===== SECTION HEADER ===== */
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 60px;
+        }
+        .section-subtitle {
+            font-size: 0.75rem;
+            background: linear-gradient(135deg, var(--gold), var(--sea-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 15px;
+        }
+        .section-title span {
+            background: linear-gradient(135deg, var(--gold), var(--sea-green-light), var(--light-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .section-desc {
+            color: rgba(255,255,255,0.5);
+            font-size: 1rem;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        /* ===== FEATURED PROPERTIES ===== */
+        .featured {
+            padding: 100px 60px;
+            position: relative;
+            z-index: 1;
+        }
+        .properties-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .property-card {
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.5s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .property-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(0,184,148,0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 30px rgba(0,184,148,0.05);
+        }
+        .property-image {
+            height: 260px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .property-image .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(10,31,63,0.8), transparent);
+        }
+        .property-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 6px 18px;
+            background: linear-gradient(135deg, var(--gold), var(--sea-green));
+            color: var(--royal-blue);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+        .property-price {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            z-index: 2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .property-info {
+            padding: 25px;
+        }
+        .property-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--white);
+        }
+        .property-location {
+            color: var(--sea-green-light);
+            font-size: 0.85rem;
+            font-weight: 400;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .property-details {
+            display: flex;
+            gap: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .property-details span {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .property-details span strong {
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        /* ===== PARTNER LOGOS ===== */
+        .partners {
+            padding: 80px 60px 100px;
+            position: relative;
+            z-index: 1;
+            background: rgba(0,0,0,0.1);
+        }
+        .partners-scroll {
+            max-width: 1200px;
+            margin: 0 auto 60px;
+            overflow: hidden;
+            position: relative;
+        }
+        .partners-scroll::before,
+        .partners-scroll::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 100px;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .partners-scroll::before {
+            left: 0;
+            background: linear-gradient(90deg, rgba(0,0,0,0.15), transparent);
+        }
+        .partners-scroll::after {
+            right: 0;
+            background: linear-gradient(-90deg, rgba(0,0,0,0.15), transparent);
+        }
+        .partners-track {
+            display: flex;
+            gap: 60px;
+            animation: scrollLogos 25s linear infinite;
+            width: max-content;
+            padding: 10px 0;
+        }
+        .partners-track:hover {
+            animation-play-state: paused;
+        }
+        .partner-item {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 60px;
+            padding: 0 10px;
+            opacity: 0.4;
+            transition: all 0.4s ease;
+            filter: grayscale(1) brightness(1.5);
+        }
+        .partner-item:hover {
+            opacity: 1;
+            filter: grayscale(0) brightness(1);
+        }
+        .partner-item img {
+            max-height: 45px;
+            max-width: 160px;
+            object-fit: contain;
+        }
+        .partner-item .fallback {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: var(--white);
+            letter-spacing: 1px;
+            white-space: nowrap;
+            padding: 8px 18px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.03);
+        }
+        @keyframes scrollLogos {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .partner-overlay-label {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+            z-index: 3;
+        }
+
+        /* ===== COMPANY CARDS ===== */
+        .company-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+        }
+        .company-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            aspect-ratio: 4/3;
+        }
+        .company-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(212,175,55,0.3);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        .company-card .company-bg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: all 0.5s ease;
+            filter: grayscale(0.6) brightness(0.4);
+        }
+        .company-card:hover .company-bg {
+            transform: scale(1.08);
+            filter: grayscale(0) brightness(0.5);
+        }
+        .company-card .company-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(10,31,63,0.95) 0%, rgba(10,31,63,0.3) 60%, transparent 100%);
+            z-index: 1;
+        }
+        .company-card .company-content {
+            position: absolute;
+            bottom: 0; left: 0;
+            width: 100%;
+            padding: 20px;
+            z-index: 2;
+        }
+        .company-card .company-content .cmp-logo {
+            max-height: 28px;
+            max-width: 120px;
+            margin-bottom: 6px;
+            filter: brightness(100);
+            opacity: 0.9;
+        }
+        .company-card .company-content .cmp-name {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+            font-weight: 400;
+        }
+        .company-card .company-rank {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color: var(--royal-blue);
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3;
+        }
+        .company-card .company-live {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 12px;
+            background: rgba(0,184,148,0.2);
+            border: 1px solid rgba(0,184,148,0.3);
+            border-radius: 12px;
+            color: var(--sea-green-light);
+            font-size: 0.6rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            z-index: 3;
+        }
+
+        @media (max-width: 1024px) {
+            .company-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .company-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ===== WHY EARTH ===== */
+        .why-earth {
+            padding: 100px 60px;
+            position: relative;
+            z-index: 1;
+            background: rgba(255,255,255,0.02);
+        }
+        .why-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .why-card {
+            text-align: center;
+            padding: 50px 30px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s ease;
+        }
+        .why-card:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(0,184,148,0.3);
+            transform: translateY(-5px);
+        }
+        .why-card:nth-child(2) .why-icon {
+            background: rgba(0,184,148,0.1);
+            border-color: rgba(0,184,148,0.2);
+        }
+        .why-card:nth-child(3) .why-icon {
+            background: rgba(173,216,230,0.1);
+            border-color: rgba(173,216,230,0.2);
+        }
+        .why-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 25px;
+            background: rgba(212,175,55,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            border: 1px solid rgba(212,175,55,0.2);
+        }
+        .why-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            color: var(--gold);
+        }
+        .why-card:nth-child(2) h3 {
+            color: var(--sea-green);
+        }
+        .why-card:nth-child(3) h3 {
+            color: var(--light-blue);
+        }
+        .why-card:nth-child(5) h3 {
+            color: var(--sea-green-light);
+        }
+        .why-card p {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.9rem;
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        /* ===== TESTIMONIALS ===== */
+        .testimonials {
+            padding: 100px 60px;
+            position: relative;
+            z-index: 1;
+        }
+        .testimonials-slider {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        .testimonial-track {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        .testimonial-card {
+            min-width: 100%;
+            padding: 0 20px;
+            text-align: center;
+        }
+        .testimonial-stars {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+            background: linear-gradient(90deg, var(--gold), var(--sea-green), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .testimonial-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 400;
+            font-style: italic;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 30px;
+        }
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .testimonial-avatar {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold), var(--sea-green), var(--light-blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--royal-blue);
+        }
+        .testimonial-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-align: left;
+        }
+        .testimonial-name small {
+            display: block;
+            font-weight: 300;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.8rem;
+            margin-top: 3px;
+        }
+        .testimonial-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+        .testimonial-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.15);
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .testimonial-dot.active {
+            background: linear-gradient(90deg, var(--gold), var(--sea-green));
+            width: 30px;
+            border-radius: 5px;
+        }
+
+        /* ===== CTA ===== */
+        .cta {
+            padding: 120px 60px;
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(10,31,63,0.92), rgba(0,184,148,0.15), rgba(10,31,63,0.92)), url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920') center/cover fixed;
+        }
+        .cta-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .cta h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .cta p {
+            color: rgba(255,255,255,0.6);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            padding: 80px 60px 30px;
+            position: relative;
+            z-index: 1;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(0,184,148,0.1);
+        }
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 50px;
+            padding-bottom: 50px;
+            border-bottom: 1px solid rgba(212,175,55,0.1);
+        }
+        .footer-brand p {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+            line-height: 1.8;
+            margin-top: 20px;
+            max-width: 300px;
+        }
+        .footer-social {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .footer-social a {
+            width: 45px;
+            height: 45px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        .footer-social a:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: translateY(-3px);
+        }
+        .footer-social a:nth-child(2):hover {
+            border-color: var(--sea-green);
+            color: var(--sea-green);
+        }
+        .footer-social a:nth-child(3):hover {
+            border-color: var(--light-blue);
+            color: var(--light-blue);
+        }
+        .footer-col h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, var(--gold), var(--sea-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 25px;
+        }
+        .footer-col ul {
+            list-style: none;
+        }
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+        .footer-col ul li a {
+            text-decoration: none;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        .footer-col ul li a:hover {
+            color: var(--gold);
+            padding-left: 5px;
+        }
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 30px auto 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.3);
+        }
+
+        /* ===== CHAT BOT ===== */
+        .chat-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--sea-green), var(--sea-green-dark));
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            z-index: 9999;
+            box-shadow: 0 8px 30px rgba(0,184,148,0.4);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 40px rgba(0,184,148,0.5);
+        }
+        .chat-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 22px;
+            height: 22px;
+            background: var(--gold);
+            color: var(--royal-blue);
+            border-radius: 50%;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chat-window {
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            width: 380px;
+            height: 520px;
+            background: rgba(15, 43, 90, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(212,175,55,0.2);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            z-index: 9998;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+        }
+        .chat-window.open {
+            display: flex;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-header {
+            padding: 20px 25px;
+            background: linear-gradient(135deg, var(--royal-blue-light), var(--sea-green-dark));
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid rgba(212,175,55,0.15);
+        }
+        .chat-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--royal-blue);
+        }
+        .chat-header-info h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            color: var(--gold);
+        }
+        .chat-header-info p {
+            font-size: 0.75rem;
+            color: var(--sea-green-light);
+        }
+        .chat-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.5);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .chat-close:hover {
+            color: var(--gold);
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 2px;
+        }
+        .chat-msg {
+            max-width: 85%;
+            padding: 12px 18px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            animation: msgIn 0.3s ease;
+        }
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-msg.bot {
+            background: rgba(255,255,255,0.06);
+            color: var(--white);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .chat-msg.user {
+            background: linear-gradient(135deg, var(--gold), var(--sea-green));
+            color: var(--royal-blue);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            font-weight: 500;
+        }
+        .chat-input-area {
+            padding: 15px 20px 20px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 25px;
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+        }
+        .chat-input-area input:focus {
+            border-color: var(--sea-green);
+        }
+        .chat-input-area button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--gold), var(--sea-green));
+            border: none;
+            border-radius: 25px;
+            color: var(--royal-blue);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+        .chat-input-area button:hover {
+            transform: scale(1.05);
+        }
+        .chat-quick-reply {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 0 20px 10px;
+        }
+        .chat-quick-reply button {
+            padding: 6px 14px;
+            background: rgba(212,175,55,0.1);
+            border: 1px solid rgba(212,175,55,0.2);
+            border-radius: 15px;
+            color: var(--gold);
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .chat-quick-reply button:hover {
+            background: rgba(212,175,55,0.2);
+        }
+
+        /* ===== MODALS ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal {
+            background: var(--royal-blue-light);
+            border-radius: 24px;
+            border: 1px solid rgba(212,175,55,0.2);
+            padding: 45px 50px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            animation: modalIn 0.3s ease;
+            position: relative;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-close {
+            position: absolute;
+            top: 18px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.4);
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            line-height: 1;
+        }
+        .modal-close:hover {
+            color: var(--gold);
+            transform: rotate(90deg);
+        }
+        .modal h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        .modal p.sub {
+            color: rgba(255,255,255,0.4);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: var(--white);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--sea-green);
+            box-shadow: 0 0 20px rgba(0,184,148,0.1);
+        }
+        .form-group select option {
+            background: var(--royal-blue);
+            color: var(--white);
+        }
+        .form-group .input-hint {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.3);
+            margin-top: 4px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .modal .btn-primary {
+            width: 100%;
+            text-align: center;
+            margin-top: 10px;
+            padding: 16px;
+        }
+        .modal .switch-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+        }
+        .modal .switch-link a {
+            color: var(--gold);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .modal .switch-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== KALI PLOTS ===== */
+        .kali-plots {
+            padding: 100px 60px;
+            position: relative;
+            z-index: 1;
+            background: rgba(0,0,0,0.15);
+        }
+        .kali-plots-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .kali-card {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.5s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .kali-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--gold);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .kali-image {
+            height: 220px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            filter: grayscale(0.6) contrast(1.1);
+        }
+        .kali-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+        }
+        .kali-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 6px 18px;
+            background: rgba(0,0,0,0.7);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+        .kali-price {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--gold);
+            z-index: 2;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+        .kali-info {
+            padding: 22px 25px 25px;
+        }
+        .kali-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: var(--white);
+            margin-bottom: 5px;
+        }
+        .kali-location {
+            color: var(--light-blue);
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+        }
+        .kali-details {
+            display: flex;
+            gap: 18px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.4);
+        }
+        .kali-details span strong {
+            color: var(--sea-green-light);
+            font-weight: 600;
+        }
+        .kali-cta-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+            border: none;
+            border-radius: 12px;
+            color: var(--royal-blue);
+            font-weight: 700;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+        .kali-cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(212,175,55,0.3);
+        }
+
+        /* ===== SUCCESS TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 110px;
+            right: 110px;
+            padding: 16px 28px;
+            background: linear-gradient(135deg, var(--sea-green), var(--sea-green-dark));
+            color: white;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 99999;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+            pointer-events: none;
+            box-shadow: 0 10px 40px rgba(0,184,148,0.3);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .toast.error {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            box-shadow: 0 10px 40px rgba(231,76,60,0.3);
+        }
+
+        /* ===== FLOATING GLOW ===== */
+        .floating-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.08;
+            filter: blur(100px);
+            animation: floatGlow 10s ease-in-out infinite alternate;
+        }
+        .floating-glow.g1 {
+            background: var(--gold);
+            top: -200px;
+            right: -200px;
+        }
+        .floating-glow.g2 {
+            background: var(--sea-green);
+            bottom: -200px;
+            left: -200px;
+            animation-delay: -5s;
+        }
+        .floating-glow.g3 {
+            background: var(--light-blue);
+            top: 50%;
+            left: 50%;
+            animation-delay: -2.5s;
+            width: 400px;
+            height: 400px;
+        }
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 50px) scale(1.2); }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .properties-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 1024px) {
+            .search-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 1024px) {
+            .kali-plots-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 25px;
+            }
+            .navbar.scrolled {
+                padding: 10px 25px;
+            }
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: rgba(10,31,63,0.98);
+                backdrop-filter: blur(20px);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: all 0.5s ease;
+                gap: 30px;
+            }
+            .nav-links.open {
+                right: 0;
+            }
+            .menu-toggle {
+                display: flex;
+                z-index: 1001;
+            }
+            .menu-toggle.open span:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 6px);
+            }
+            .menu-toggle.open span:nth-child(2) {
+                opacity: 0;
+            }
+            .menu-toggle.open span:nth-child(3) {
+                transform: rotate(-45deg) translate(5px, -6px);
+            }
+            .hero-content h1 {
+                font-size: 2.8rem;
+            }
+            .search-section {
+                margin-top: -40px;
+                padding: 0 20px;
+            }
+            .search-container {
+                padding: 25px;
+            }
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+            .featured, .why-earth, .testimonials, .stats, .cta, .kali-plots, .partners {
+                padding: 60px 20px;
+            }
+            .properties-grid, .kali-plots-grid {
+                grid-template-columns: 1fr;
+            }
+            .why-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            .footer {
+                padding: 50px 20px 20px;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .section-title {
+                font-size: 2rem;
+            }
+            .cta h2 {
+                font-size: 2.2rem;
+            }
+            .testimonial-text {
+                font-size: 1.2rem;
+            }
+            .nav-links .btn-gold {
+                padding: 12px 35px;
+            }
+    .chat-window {
+        width: 320px;
+        right: 15px;
+        bottom: 90px;
+        height: 450px;
+    }
+    .chat-btn {
+        width: 55px;
+        height: 55px;
+        font-size: 1.4rem;
+        right: 15px;
+        bottom: 15px;
+    }
+    .modal {
+        padding: 30px 25px;
+        max-width: 95%;
+        margin: 15px;
+    }
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    .view360-title h3 {
+        font-size: 0.9rem;
+    }
+    .view360-title span {
+        font-size: 0.6rem;
+    }
+    .view360-title {
+        top: 15px; left: 15px;
+    }
+    .view360-close {
+        top: 15px; right: 15px;
+        width: 38px; height: 38px;
+        font-size: 1.4rem;
+    }
+    .view360-hud p {
+        font-size: 0.6rem;
+        padding: 5px 14px;
+        letter-spacing: 2px;
+    }
+    .view360-hud {
+        bottom: 20px;
+    }
+    .view360-zoom, .view360-fov, .view360-logo {
+        display: none;
+    }
+    .view360-skybox .skybox-scene .cube-face {
+        width: 150vh;
+        height: 150vh;
+        margin-top: -75vh;
+        margin-left: -75vh;
+    }
+    .modal-overlay.vip .modal::after {
+        font-size: 1.5rem;
+        top: -8px;
+    }
+        }
+        @media (max-width: 480px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .stat-number {
+                font-size: 2.5rem;
+            }
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            .btn-primary, .btn-outline {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="preloader">
+    <div class="loader-content">
+        <h1>EARTH</h1>
+        <p>Luxury Real Estate</p>
+        <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+    </div>
+</div>
+
+<canvas id="particles-canvas"></canvas>
+
+<!-- ===== 3D CUBES ===== -->
+<div class="scene-3d" id="scene3d"></div>
+
+<div class="floating-glow g1"></div>
+<div class="floating-glow g2"></div>
+<div class="floating-glow g3"></div>
+
+<!-- ===== 360 REAL VIEWER (Skybox) ===== -->
+<div class="view360-overlay" id="view360">
+    <div class="view360-container">
+        <button class="view360-close" onclick="closeView360()">&#10005;</button>
+        <div class="view360-title">
+            <span>Interactive Tour</span>
+            <h3 id="view360Title">Luxury Property</h3>
+        </div>
+        <div class="view360-skybox" id="view360Skybox"
+            onmousedown="skyStartDrag(event)" onmousemove="skyDrag(event)" onmouseup="skyEndDrag()" onmouseleave="skyEndDrag()"
+            ontouchstart="skyTouchStart(event)" ontouchmove="skyTouchMove(event)" ontouchend="skyEndDrag()"
+            onwheel="skyZoom(event)">
+            <div class="skybox-scene" id="skyboxScene"></div>
+        </div>
+        <div class="view360-zoom">
+            <button onclick="skyZoomIn()">&#43;</button>
+            <button onclick="skyZoomOut()">&#8722;</button>
+        </div>
+        <div class="view360-fov"><div class="indicator" id="fovIndicator"></div></div>
+        <div class="view360-hud">
+            <p>&#9670; Drag to look around &bull; Scroll to zoom</p>
+            <div class="compass" id="view360Compass"></div>
+        </div>
+        <div class="view360-logo">EARTH</div>
+    </div>
+</div>
+
+<!-- ===== CHAT BOT ===== -->
+<button class="chat-btn" id="chatBtn" onclick="toggleChat()">
+    &#128172;
+    <span class="badge">1</span>
+</button>
+<div class="chat-window" id="chatWindow">
+    <div class="chat-header">
+        <div class="chat-avatar">E</div>
+        <div class="chat-header-info">
+            <h4>Earth Assistant</h4>
+            <p>&#9679; Online — Typically replies instantly</p>
+        </div>
+        <button class="chat-close" onclick="toggleChat()">&times;</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg bot">&#128075; Welcome to Earth.com! I'm your property assistant. How can I help you today?</div>
+        <div class="chat-msg bot">&#9813; Founder: Abdul Hameed | &#128222; 0305-2074966 — Call for VIP assistance!</div>
+    </div>
+    <div class="chat-quick-reply" id="chatQuick">
+        <button onclick="sendQuick('Buy a property')">Buy a property</button>
+        <button onclick="sendQuick('Sell my home')">Sell my home</button>
+        <button onclick="sendQuick('Plot prices')">Plot prices</button>
+        <button onclick="sendQuick('Mortgage help')">Mortgage help</button>
+    </div>
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== LOGIN MODAL (VIP 3D) ===== -->
+<div class="modal-overlay vip" id="loginModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeLogin()">&times;</button>
+        <h2 class="gold-text">&#9813; Welcome Back</h2>
+        <p class="sub">Sign in to your Earth.com VIP account</p>
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">&#9813; VIP Sign In</button>
+        </form>
+        <div class="switch-link">Don't have an account? <a onclick="showSignup()">Create VIP Account</a></div>
+    </div>
+</div>
+
+<!-- ===== SIGNUP MODAL (VIP 3D) ===== -->
+<div class="modal-overlay vip" id="signupModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeSignup()">&times;</button>
+        <h2 class="gold-text">&#9813; Join VIP Club</h2>
+        <p class="sub">Create your premium Earth.com account</p>
+        <form onsubmit="handleSignup(event)">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" id="signupFname" placeholder="John" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" id="signupLname" placeholder="Doe" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="signupEmail" placeholder="your@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="signupPhone" placeholder="03XX-XXXXXXX" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPass" placeholder="Min 6 characters" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="signupConfirm" placeholder="Re-enter password" required>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">&#9813; Create VIP Account</button>
+        </form>
+        <div class="switch-link">Already a VIP member? <a onclick="showLogin()">Sign In</a></div>
+    </div>
+</div>
+
+<!-- ===== ADD PROPERTY MODAL ===== -->
+<div class="modal-overlay" id="addPropertyModal">
+    <div class="modal" style="max-width:600px;">
+        <button class="modal-close" onclick="closeAddProperty()">&times;</button>
+        <h2 class="gold-text">List Your Property</h2>
+        <p class="sub">Post your home or plot — it's free and takes 2 minutes</p>
+        <form onsubmit="handleAddProperty(event)">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Property Type</label>
+                    <select id="propType" required>
+                        <option value="">Select type</option>
+                        <option>House</option>
+                        <option>Apartment</option>
+                        <option>Villa</option>
+                        <option>Plot</option>
+                        <option>Farm House</option>
+                        <option>Commercial</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Purpose</label>
+                    <select id="propPurpose" required>
+                        <option value="">Select purpose</option>
+                        <option>Sell</option>
+                        <option>Rent</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Property Title</label>
+                <input type="text" id="propTitle" placeholder="e.g. Luxury 5-Bed Villa in DHA" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>City / Location</label>
+                    <input type="text" id="propCity" placeholder="e.g. Lahore, DHA" required>
+                </div>
+                <div class="form-group">
+                    <label>Price (PKR)</label>
+                    <input type="text" id="propPrice" placeholder="e.g. 1.5 Crore" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Bedrooms</label>
+                    <select id="propBeds">
+                        <option value="0">N/A (Plot)</option>
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                        <option>5</option>
+                        <option>6+</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Bathrooms</label>
+                    <select id="propBaths">
+                        <option value="0">N/A (Plot)</option>
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                        <option>5+</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Area (sq. yd)</label>
+                <input type="text" id="propArea" placeholder="e.g. 500 sq. yd">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="propDesc" placeholder="Describe your property, highlight key features..." rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Property Images</label>
+                <input type="file" id="propImages" accept="image/*" multiple style="padding:10px;">
+                <div class="input-hint">Upload up to 5 images of your property</div>
+            </div>
+            <div class="form-group">
+                <label>Your Contact Number</label>
+                <input type="tel" id="propContact" placeholder="03XX-XXXXXXX" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">Submit Property</button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar">
+    <a href="#" class="nav-logo">
+        <div class="logo-icon">E</div>
+        <div class="logo-text">Earth<span>.com</span></div>
+    </a>
+    <ul class="nav-links" id="navLinks">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Buy</a></li>
+        <li><a href="#">Rent</a></li>
+        <li><a href="#">Projects</a></li>
+        <li><a href="#">About</a></li>
+                <li><a href="#" onclick="openLogin()" id="loginBtnNav">Login</a></li>
+                <li><a href="#" class="btn-gold" onclick="openAddProperty()">Post Property</a></li>
+                <li><a href="#" class="btn-sea" onclick="openLogin()">Sign Up</a></li>
+    </ul>
+    <div class="menu-toggle" id="menuToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+    <div class="hero-bg" id="heroBg">
+        <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920');"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920');"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920');"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1600566753376-12c8ab7a75b3?w=1920');"></div>
+        <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=1920');"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="hero-badge">&#9733; Pakistan's Most Trusted Platform</div>
+        <div style="display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin-bottom:20px;">
+            <span style="padding:6px 20px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.2);border-radius:20px;font-size:0.7rem;letter-spacing:2px;color:var(--gold);text-transform:uppercase;">&#9813; Founder: Abdul Hameed</span>
+            <span style="padding:6px 20px;background:rgba(0,184,148,0.08);border:1px solid rgba(0,184,148,0.2);border-radius:20px;font-size:0.7rem;letter-spacing:2px;color:var(--sea-green-light);text-transform:uppercase;">&#128222; 0305-2074966</span>
+        </div>
+        <div class="globe-3d" style="margin-bottom:30px;">
+            <div class="sphere">
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="ring"></div>
+                <div class="core"></div>
+            </div>
+            <div class="glow-ring"></div>
+        </div>
+        <h1>Find Your <span class="highlight">Dream Home</span><br>With Earth.com</h1>
+        <p>Experience world-class luxury real estate. From prestigious villas to modern apartments — discover properties that define excellence.</p>
+        <div class="hero-buttons">
+            <a href="#" class="btn-primary">Explore Properties</a>
+            <a href="#" class="btn-outline">Sell Your Property</a>
+            <a href="#" class="btn-sea btn-primary" style="background: linear-gradient(135deg, var(--sea-green), var(--sea-green-dark)); color: white;">Virtual Tour</a>
+        </div>
+    </div>
+</section>
+
+<!-- ===== SEARCH ===== -->
+<section class="search-section" id="search">
+    <div class="search-container">
+        <div class="search-tabs">
+            <button class="search-tab active">Buy</button>
+            <button class="search-tab">Rent</button>
+            <button class="search-tab">Commercial</button>
+            <button class="search-tab">Plots</button>
+        </div>
+        <div class="search-grid">
+            <div class="search-group">
+                <label>Location</label>
+                <select>
+                    <option>All Pakistan</option>
+                    <option>Karachi</option>
+                    <option>Lahore</option>
+                    <option>Islamabad</option>
+                    <option>Rawalpindi</option>
+                    <option>Peshawar</option>
+                    <option>Quetta</option>
+                    <option>Faisalabad</option>
+                    <option>Multan</option>
+                    <option>Gujranwala</option>
+                </select>
+            </div>
+            <div class="search-group">
+                <label>Property Type</label>
+                <select>
+                    <option>All Types</option>
+                    <option>House</option>
+                    <option>Apartment</option>
+                    <option>Villa</option>
+                    <option>Penthouse</option>
+                    <option>Farm House</option>
+                    <option>Plot</option>
+                </select>
+            </div>
+            <div class="search-group">
+                <label>Bedrooms</label>
+                <select>
+                    <option>Any</option>
+                    <option>1</option>
+                    <option>2</option>
+                    <option>3</option>
+                    <option>4</option>
+                    <option>5+</option>
+                </select>
+            </div>
+            <div class="search-group">
+                <label>Price Range</label>
+                <select>
+                    <option>Any Price</option>
+                    <option>Under 50 Lakh</option>
+                    <option>50 Lakh - 1 Crore</option>
+                    <option>1 - 5 Crore</option>
+                    <option>5 - 10 Crore</option>
+                    <option>10 Crore+</option>
+                </select>
+            </div>
+            <button class="search-btn">Search</button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section class="stats">
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">&#127968;</div>
+            <div class="stat-number" data-target="25000">0</div>
+            <div class="stat-label">Properties Listed</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">&#128101;</div>
+            <div class="stat-number" data-target="15000">0</div>
+            <div class="stat-label">Happy Clients</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">&#127970;</div>
+            <div class="stat-number" data-target="5000">0</div>
+            <div class="stat-label">Cities Covered</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">&#9733;</div>
+            <div class="stat-number" data-target="98">0</div>
+            <div class="stat-label">Client Satisfaction</div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURED PROPERTIES ===== -->
+<section class="featured" id="properties">
+    <div class="section-header">
+        <div class="section-subtitle">Premium Selection</div>
+        <h2 class="section-title">Featured <span>Properties</span></h2>
+        <p class="section-desc">Handpicked luxury properties that represent the pinnacle of comfort, design, and location.</p>
+    </div>
+    <div class="properties-grid">
+        <div class="property-card tilt-3d">
+            <div class="tilt-inner" style="border-radius:20px;overflow:hidden;">
+                <div class="property-image" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800');">
+                    <div class="overlay"></div>
+                    <span class="property-badge">Featured</span>
+                    <span class="property-price">PKR 12.5 Cr</span>
+                    <button class="btn-360" onclick="openView360(0)">&#9670; 360° View</button>
+                </div>
+                <div class="property-info">
+                    <h3 class="property-title">Royal Palm Villa</h3>
+                    <div class="property-location">&#128205; DHA Phase 6, Karachi</div>
+                    <div class="property-details">
+                        <span>&#128716; <strong>7</strong> Beds</span>
+                        <span>&#128703; <strong>8</strong> Baths</span>
+                        <span>&#127963; <strong>650</strong> sq.yd</span>
+                    </div>
+                </div>
+                <div class="tilt-shine"></div>
+            </div>
+        </div>
+        <div class="property-card tilt-3d">
+            <div class="tilt-inner" style="border-radius:20px;overflow:hidden;">
+                <div class="property-image" style="background-image: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800');">
+                    <div class="overlay"></div>
+                    <span class="property-badge">Premium</span>
+                    <span class="property-price">PKR 8.2 Cr</span>
+                    <button class="btn-360" onclick="openView360(1)">&#9670; 360° View</button>
+                </div>
+                <div class="property-info">
+                    <h3 class="property-title">Skyline Penthouse</h3>
+                    <div class="property-location">&#128205; Gulberg, Lahore</div>
+                    <div class="property-details">
+                        <span>&#128716; <strong>5</strong> Beds</span>
+                        <span>&#128703; <strong>6</strong> Baths</span>
+                        <span>&#127963; <strong>420</strong> sq.yd</span>
+                    </div>
+                </div>
+                <div class="tilt-shine"></div>
+            </div>
+        </div>
+        <div class="property-card tilt-3d">
+            <div class="tilt-inner" style="border-radius:20px;overflow:hidden;">
+                <div class="property-image" style="background-image: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800');">
+                    <div class="overlay"></div>
+                    <span class="property-badge">Luxury</span>
+                    <span class="property-price">PKR 25 Cr</span>
+                    <button class="btn-360" onclick="openView360(2)">&#9670; 360° View</button>
+                </div>
+                <div class="property-info">
+                    <h3 class="property-title">Hill View Estate</h3>
+                    <div class="property-location">&#128205; F-7, Islamabad</div>
+                    <div class="property-details">
+                        <span>&#128716; <strong>9</strong> Beds</span>
+                        <span>&#128703; <strong>10</strong> Baths</span>
+                        <span>&#127963; <strong>1200</strong> sq.yd</span>
+                    </div>
+                </div>
+                <div class="tilt-shine"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PARTNER LOGOS ===== -->
+<section class="partners">
+    <div class="partner-overlay-label">
+        <div class="section-subtitle">Industry Partners</div>
+        <h2 class="section-title">Pakistan's Top <span>Real Estate Brands</span></h2>
+        <p class="section-desc">Earth.com stands alongside the nation's leading property portals — setting new standards for luxury real estate.</p>
+    </div>
+    <div class="partners-scroll">
+        <div class="partners-track" id="partnerTrack">
+            <div class="partner-item"><img src="https://upload.wikimedia.org/wikipedia/ur/b/b0/Zameen.com_2019_Logo.png" alt="Zameen.com" onerror="this.parentElement.innerHTML='<span class=fallback>Zameen.com</span>'"></div>
+            <div class="partner-item"><img src="https://enests.co/downloads/v1659529617/Logo_Isolated_6925233f00.png" alt="Graana.com" onerror="this.parentElement.innerHTML='<span class=fallback>Graana.com</span>'"></div>
+            <div class="partner-item"><img src="https://propertyfinder.pk/storage/logo/66d475c2146651725199810.png" alt="PropertyFinder" onerror="this.parentElement.innerHTML='<span class=fallback>PropertyFinder</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/lamudi.pk" alt="Lamudi PK" onerror="this.parentElement.innerHTML='<span class=fallback>Lamudi.pk</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/pakwheels.com" alt="PakWheels" onerror="this.parentElement.innerHTML='<span class=fallback>PakWheels</span>'"></div>
+            <div class="partner-item"><img src="https://d1hbpr09pwz0sk.cloudfront.net/logo_url/bpropertycom-68de5ba9" alt="BProperty" onerror="this.parentElement.innerHTML='<span class=fallback>BProperty</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/imaratgroup.com" alt="Imarat Group" onerror="this.parentElement.innerHTML='<span class=fallback>Imarat Group</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/makaan911.com" alt="Makaan911" onerror="this.parentElement.innerHTML='<span class=fallback>Makaan911</span>'"></div>
+            <div class="partner-item"><img src="https://consumersiteimages.trustpilot.net/business-units/65a3fc2862ae80eb60bad5d9-198x149-1x.jpg" alt="Sarmaya.pk" onerror="this.parentElement.innerHTML='<span class=fallback>Sarmaya.pk</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/realestatepakistan.com.pk" alt="RealEstatePakistan" onerror="this.parentElement.innerHTML='<span class=fallback>RealEstatePK</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/arylaguna.com" alt="ARY Laguna" onerror="this.parentElement.innerHTML='<span class=fallback>ARY Laguna</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/saimabuilders.net" alt="Saima Builders" onerror="this.parentElement.innerHTML='<span class=fallback>Saima Builders</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/gfsbuilders.com.pk" alt="GFS Builders" onerror="this.parentElement.innerHTML='<span class=fallback>GFS Builders</span>'"></div>
+            <div class="partner-item"><img src="https://upload.wikimedia.org/wikipedia/ur/b/b0/Zameen.com_2019_Logo.png" alt="Zameen.com" onerror="this.parentElement.innerHTML='<span class=fallback>Zameen.com</span>'"></div>
+            <div class="partner-item"><img src="https://enests.co/downloads/v1659529617/Logo_Isolated_6925233f00.png" alt="Graana.com" onerror="this.parentElement.innerHTML='<span class=fallback>Graana.com</span>'"></div>
+            <div class="partner-item"><img src="https://propertyfinder.pk/storage/logo/66d475c2146651725199810.png" alt="PropertyFinder" onerror="this.parentElement.innerHTML='<span class=fallback>PropertyFinder</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/lamudi.pk" alt="Lamudi PK" onerror="this.parentElement.innerHTML='<span class=fallback>Lamudi.pk</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/pakwheels.com" alt="PakWheels" onerror="this.parentElement.innerHTML='<span class=fallback>PakWheels</span>'"></div>
+            <div class="partner-item"><img src="https://d1hbpr09pwz0sk.cloudfront.net/logo_url/bpropertycom-68de5ba9" alt="BProperty" onerror="this.parentElement.innerHTML='<span class=fallback>BProperty</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/imaratgroup.com" alt="Imarat Group" onerror="this.parentElement.innerHTML='<span class=fallback>Imarat Group</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/makaan911.com" alt="Makaan911" onerror="this.parentElement.innerHTML='<span class=fallback>Makaan911</span>'"></div>
+            <div class="partner-item"><img src="https://consumersiteimages.trustpilot.net/business-units/65a3fc2862ae80eb60bad5d9-198x149-1x.jpg" alt="Sarmaya.pk" onerror="this.parentElement.innerHTML='<span class=fallback>Sarmaya.pk</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/realestatepakistan.com.pk" alt="RealEstatePakistan" onerror="this.parentElement.innerHTML='<span class=fallback>RealEstatePK</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/arylaguna.com" alt="ARY Laguna" onerror="this.parentElement.innerHTML='<span class=fallback>ARY Laguna</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/saimabuilders.net" alt="Saima Builders" onerror="this.parentElement.innerHTML='<span class=fallback>Saima Builders</span>'"></div>
+            <div class="partner-item"><img src="https://logo.clearbit.com/gfsbuilders.com.pk" alt="GFS Builders" onerror="this.parentElement.innerHTML='<span class=fallback>GFS Builders</span>'"></div>
+        </div>
+    </div>
+    <div class="company-grid">
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1560520653-9e0e4c89eb11?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">1</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://upload.wikimedia.org/wikipedia/ur/b/b0/Zameen.com_2019_Logo.png" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">Zameen.com</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1558036117-15d82a90b9b1?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">2</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://enests.co/downloads/v1659529617/Logo_Isolated_6925233f00.png" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">Graana.com</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">3</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://propertyfinder.pk/storage/logo/66d475c2146651725199810.png" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">PropertyFinder.pk</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">4</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://logo.clearbit.com/lamudi.pk" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">Lamudi.pk</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">5</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://logo.clearbit.com/pakwheels.com" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">PakWheels</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1600566753376-12c8ab7a75b3?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">6</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://d1hbpr09pwz0sk.cloudfront.net/logo_url/bpropertycom-68de5ba9" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">BProperty</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">7</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://logo.clearbit.com/imaratgroup.com" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">Imarat Group</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">8</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://logo.clearbit.com/makaan911.com" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">Makaan911</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">9</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://consumersiteimages.trustpilot.net/business-units/65a3fc2862ae80eb60bad5d9-198x149-1x.jpg" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">Sarmaya.pk</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank">10</div>
+            <div class="company-live">&#9679; Live</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://logo.clearbit.com/realestatepakistan.com.pk" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">RealEstatePK</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1564540586981-7e0e6a7c9e9a?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank" style="background:linear-gradient(135deg,var(--sea-green),var(--sea-green-dark));color:white;">11</div>
+            <div class="company-live">&#9679; Premium</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://logo.clearbit.com/arylaguna.com" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">ARY Laguna</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank" style="background:linear-gradient(135deg,var(--sea-green),var(--sea-green-dark));color:white;">12</div>
+            <div class="company-live">&#9679; Premium</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://logo.clearbit.com/saimabuilders.net" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">Saima Builders</div>
+            </div>
+        </div>
+        <div class="company-card">
+            <div class="company-bg" style="background-image:url('https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=600');"></div>
+            <div class="company-overlay"></div>
+            <div class="company-rank" style="background:linear-gradient(135deg,var(--sea-green),var(--sea-green-dark));color:white;">13</div>
+            <div class="company-live">&#9679; Premium</div>
+            <div class="company-content">
+                <img class="cmp-logo" src="https://logo.clearbit.com/gfsbuilders.com.pk" alt="" onerror="this.style.display='none'">
+                <div class="cmp-name">GFS Builders</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== WHY EARTH ===== -->
+<section class="why-earth" id="about">
+    <div class="section-header">
+        <div class="section-subtitle">Why Earth.com</div>
+        <h2 class="section-title">Built Different. <span>Built Better.</span></h2>
+        <p class="section-desc">We're not just another property portal — we're redefining how Pakistan experiences real estate.</p>
+    </div>
+    <div class="why-grid">
+        <div class="why-card">
+            <div class="why-icon">&#128188;</div>
+            <h3>AI-Powered Matching</h3>
+            <p>Our intelligent algorithm matches you with properties that perfectly fit your lifestyle, budget, and preferences.</p>
+        </div>
+        <div class="why-card">
+            <div class="why-icon">&#127758;</div>
+            <h3>360° Virtual Tours</h3>
+            <p>Explore every corner of your dream property from the comfort of your home with immersive virtual tours.</p>
+        </div>
+        <div class="why-card">
+            <div class="why-icon">&#128274;</div>
+            <h3>Blockchain Verified</h3>
+            <p>Every property on Earth.com is verified through blockchain technology ensuring 100% authentic listings.</p>
+        </div>
+        <div class="why-card">
+            <div class="why-icon">&#128179;</div>
+            <h3>Instant Financing</h3>
+            <p>Get pre-approved for property financing in minutes with our partnered banks and financial institutions.</p>
+        </div>
+        <div class="why-card">
+            <div class="why-icon">&#128222;</div>
+            <h3>Dedicated Concierge</h3>
+            <p>A personal property consultant assigned to guide you through every step of your real estate journey.</p>
+        </div>
+        <div class="why-card">
+            <div class="why-icon">&#9878;</div>
+            <h3>Legal Assurance</h3>
+            <p>Complete legal verification and documentation support to ensure a smooth, secure transaction.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="testimonials" id="testimonials">
+    <div class="section-header">
+        <div class="section-subtitle">Client Stories</div>
+        <h2 class="section-title">What Our <span>Clients Say</span></h2>
+        <p class="section-desc">Hear from property owners and buyers who made the switch to Earth.com.</p>
+    </div>
+    <div class="testimonials-slider">
+        <div class="testimonial-track" id="testimonialTrack">
+            <div class="testimonial-card">
+                <div class="testimonial-stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
+                <div class="testimonial-text">"I listed my property on Earth.com and within 48 hours I had 7 serious buyers. Zameen.com could never deliver this kind of quality leads. Earth.com is the future of real estate in Pakistan."</div>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">AH</div>
+                    <div class="testimonial-name">Ahmed Hassan <small>Property Owner, DHA Lahore</small></div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
+                <div class="testimonial-text">"After months of searching on traditional portals, I found my dream villa on Earth.com in just 3 days. The AI matching is incredible. Highly recommended for serious buyers."</div>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">FZ</div>
+                    <div class="testimonial-name">Fatima Zaidi <small>Home Buyer, Islamabad</small></div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-stars">&#9733; &#9733; &#9733; &#9733; &#9733;</div>
+                <div class="testimonial-text">"The virtual tour feature is a game-changer! I was able to shortlist properties from London before moving back to Karachi. Earth.com made it effortless."</div>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">SK</div>
+                    <div class="testimonial-name">Saad Khan <small>NRI Buyer, Karachi</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-dots" id="testimonialDots">
+            <button class="testimonial-dot active" data-index="0"></button>
+            <button class="testimonial-dot" data-index="1"></button>
+            <button class="testimonial-dot" data-index="2"></button>
+        </div>
+    </div>
+</section>
+
+<!-- ===== KALI PLOTS ===== -->
+<section class="kali-plots" id="plots">
+    <div class="section-header">
+        <div class="section-subtitle">&#9632; Investment Opportunity</div>
+        <h2 class="section-title">Premium <span>Kali Plots</span></h2>
+        <p class="section-desc">Secure your future with prime residential & commercial plots. Raw land with massive appreciation potential across Pakistan's top locations.</p>
+    </div>
+    <div class="kali-plots-grid">
+        <div class="kali-card tilt-3d">
+            <div class="tilt-inner" style="border-radius:20px;overflow:hidden;">
+                <div class="kali-image" style="background-image: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800');">
+                    <span class="kali-badge">&#9632; KALI PLOT</span>
+                    <div class="kali-price">PKR 85 Lakh</div>
+                </div>
+                <div class="kali-info">
+                    <h3>10 Marla Residential Plot</h3>
+                    <div class="kali-location">&#128205; Bahria Town, Lahore</div>
+                    <div class="kali-details">
+                        <span>&#127963; <strong>5 Marla</strong></span>
+                        <span>&#128204; <strong>Corner</strong></span>
+                        <span>&#128200; <strong>15% ROI</strong></span>
+                    </div>
+                    <button class="kali-cta-btn" onclick="showToast('&#9989; Inquiry sent for 10 Marla Plot in Bahria Town!')">&#128222; Contact Owner</button>
+                </div>
+                <div class="tilt-shine"></div>
+            </div>
+        </div>
+        <div class="kali-card tilt-3d">
+            <div class="tilt-inner" style="border-radius:20px;overflow:hidden;">
+                <div class="kali-image" style="background-image: url('https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800');">
+                    <span class="kali-badge">&#9632; KALI PLOT</span>
+                    <div class="kali-price">PKR 1.2 Cr</div>
+                </div>
+                <div class="kali-info">
+                    <h3>8 Marla Corner Plot</h3>
+                    <div class="kali-location">&#128205; DHA Phase 8, Karachi</div>
+                    <div class="kali-details">
+                        <span>&#127963; <strong>8 Marla</strong></span>
+                        <span>&#128204; <strong>Park Facing</strong></span>
+                        <span>&#128200; <strong>20% ROI</strong></span>
+                    </div>
+                    <button class="kali-cta-btn" onclick="showToast('&#9989; Inquiry sent for 8 Marla Plot in DHA Karachi!')">&#128222; Contact Owner</button>
+                </div>
+                <div class="tilt-shine"></div>
+            </div>
+        </div>
+        <div class="kali-card tilt-3d">
+            <div class="tilt-inner" style="border-radius:20px;overflow:hidden;">
+                <div class="kali-image" style="background-image: url('https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=800');">
+                    <span class="kali-badge">&#9632; KALI PLOT</span>
+                    <div class="kali-price">PKR 2.5 Cr</div>
+                </div>
+                <div class="kali-info">
+                    <h3>1 Kanal Prime Plot</h3>
+                    <div class="kali-location">&#128205; Gulberg Greens, Islamabad</div>
+                    <div class="kali-details">
+                        <span>&#127963; <strong>1 Kanal</strong></span>
+                        <span>&#128204; <strong>Main Boulevard</strong></span>
+                        <span>&#128200; <strong>25% ROI</strong></span>
+                    </div>
+                    <button class="kali-cta-btn" onclick="showToast('&#9989; Inquiry sent for 1 Kanal Plot in Gulberg Greens!')">&#128222; Contact Owner</button>
+                </div>
+                <div class="tilt-shine"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta">
+    <div class="cta-content">
+        <div class="section-subtitle">Join the Revolution</div>
+        <h2>Your Property Journey<br>Starts <span class="gold-text">Here</span></h2>
+        <p>Thousands of Pakistanis have already made the switch. Experience the most advanced real estate platform in the country.</p>
+        <a href="#" class="btn-primary" style="background: linear-gradient(135deg, var(--gold), var(--sea-green));">Get Started Free</a>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div class="footer-brand">
+            <a href="#" class="nav-logo">
+                <div class="logo-icon">E</div>
+                <div class="logo-text">Earth<span>.com</span></div>
+            </a>
+            <p>Pakistan's most advanced luxury real estate platform. We connect premium property seekers with exclusive listings across the nation.</p>
+            <div style="margin-top:20px;padding:15px 20px;background:rgba(212,175,55,0.05);border-radius:12px;border:1px solid rgba(212,175,55,0.1);max-width:300px;">
+                <div style="font-size:0.75rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;">&#9813; Founder & CEO</div>
+                <div style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--white);">Abdul Hameed</div>
+                <div style="font-size:0.8rem;color:var(--sea-green-light);margin-top:4px;">&#128222; 0305-2074966</div>
+            </div>
+            <div class="footer-social">
+                <a href="#">f</a>
+                <a href="#">X</a>
+                <a href="#">in</a>
+                <a href="#">IG</a>
+            </div>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Buy Property</a></li>
+                <li><a href="#">Rent Property</a></li>
+                <li><a href="#">Commercial</a></li>
+                <li><a href="#">Plots</a></li>
+                <li><a href="#">New Projects</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>For Owners</h4>
+            <ul>
+                <li><a href="#">Post Property Free</a></li>
+                <li><a href="#">Owner Dashboard</a></li>
+                <li><a href="#">Property Promotion</a></li>
+                <li><a href="#">Valuation Tool</a></li>
+                <li><a href="#">Success Stories</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Support</h4>
+            <ul>
+                <li><a href="#">Help Center</a></li>
+                <li><a href="tel:03052074966">&#128222; Call: 0305-2074966</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+                <li><a href="#">FAQs</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>&copy; 2026 Earth.com — All Rights Reserved &#9733; Founder: Abdul Hameed</span>
+        <span>Powered by Innovation &#9733; Pakistan's #1 Real Estate Platform &#9742; 0305-2074966</span>
+    </div>
+</footer>
+
+<script>
+    // ===== PRELOADER =====
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.getElementById('preloader').classList.add('hidden');
+        }, 2200);
+    });
+
+    // ===== PARTICLES =====
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    class Particle {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 0.5;
+            this.speedX = (Math.random() - 0.5) * 0.3;
+            this.speedY = (Math.random() - 0.5) * 0.3;
+            this.opacity = Math.random() * 0.5 + 0.1;
+            const colors = ['#D4AF37', '#87CEEB', '#ADD8E6', '#00B894', '#55EFC4'];
+            this.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                this.reset();
+            }
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = this.color;
+            ctx.globalAlpha = this.opacity;
+            ctx.fill();
+        }
+    }
+
+    const particleCount = Math.min(100, Math.floor((canvas.width * canvas.height) / 15000));
+    for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+    }
+
+    function connectParticles() {
+        for (let a = 0; a < particles.length; a++) {
+            for (let b = a + 1; b < particles.length; b++) {
+                const dx = particles[a].x - particles[b].x;
+                const dy = particles[a].y - particles[b].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 120) {
+                    ctx.beginPath();
+                    ctx.moveTo(particles[a].x, particles[a].y);
+                    ctx.lineTo(particles[b].x, particles[b].y);
+                    ctx.strokeStyle = 'rgba(212,175,55,0.08)';
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        connectParticles();
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ===== NAVBAR SCROLL =====
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 80) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+
+    // ===== MOBILE MENU =====
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+        menuToggle.classList.toggle('open');
+        navLinks.classList.toggle('open');
+    });
+    document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+            menuToggle.classList.remove('open');
+            navLinks.classList.remove('open');
+        });
+    });
+
+    // ===== HERO SLIDER =====
+    const slides = document.querySelectorAll('.hero-bg .slide');
+    let currentSlide = 0;
+    function nextSlide() {
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+    }
+    setInterval(nextSlide, 5000);
+
+    // ===== COUNTER ANIMATION =====
+    const counters = document.querySelectorAll('.stat-number');
+    const observerOptions = { threshold: 0.5 };
+    let countersAnimated = false;
+
+    function animateCounters() {
+        if (countersAnimated) return;
+        countersAnimated = true;
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            let current = 0;
+            const increment = target / 80;
+            const updateCounter = () => {
+                current += increment;
+                if (current < target) {
+                    counter.textContent = Math.floor(current).toLocaleString();
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    counter.textContent = target.toLocaleString() + (target === 98 ? '%' : '+');
+                }
+            };
+            updateCounter();
+        });
+    }
+
+    const statsObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateCounters();
+                statsObserver.unobserve(entry.target);
+            }
+        });
+    }, observerOptions);
+    document.querySelector('.stats').querySelectorAll('.stat-card').forEach(card => {
+        statsObserver.observe(card);
+    });
+
+    // ===== TESTIMONIALS SLIDER =====
+    const track = document.getElementById('testimonialTrack');
+    const dots = document.querySelectorAll('.testimonial-dot');
+    let currentTestimonial = 0;
+
+    function goToTestimonial(index) {
+        currentTestimonial = index;
+        track.style.transform = `translateX(-${index * 100}%)`;
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+        });
+    }
+
+    dots.forEach(dot => {
+        dot.addEventListener('click', () => {
+            goToTestimonial(parseInt(dot.getAttribute('data-index')));
+        });
+    });
+
+    setInterval(() => {
+        goToTestimonial((currentTestimonial + 1) % 3);
+    }, 6000);
+
+    // ===== SMOOTH SEARCH TABS =====
+    document.querySelectorAll('.search-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+        });
+    });
+
+    // ===== 3D CUBES =====
+    (function create3DCubes() {
+        const scene = document.getElementById('scene3d');
+        const colors = ['#D4AF37', '#87CEEB', '#ADD8E6', '#00B894', '#55EFC4'];
+        for (let i = 0; i < 6; i++) {
+            const cube = document.createElement('div');
+            cube.className = 'cube-3d';
+            const size = 20 + Math.random() * 40;
+            const faces = ['front','back','right','left','top','bottom'];
+            let html = '';
+            faces.forEach(f => {
+                html += '<div class="face ' + f + '" style="width:' + size + 'px;height:' + size + 'px;"></div>';
+            });
+            cube.innerHTML = html;
+            cube.style.width = size + 'px';
+            cube.style.height = size + 'px';
+            cube.style.left = (5 + Math.random() * 90) + '%';
+            cube.style.top = (5 + Math.random() * 90) + '%';
+            cube.style.animationDuration = (10 + Math.random() * 15) + 's';
+            cube.style.animationDelay = (Math.random() * 5) + 's';
+            cube.style.opacity = 0.3 + Math.random() * 0.3;
+            const c = colors[Math.floor(Math.random() * colors.length)];
+            cube.querySelectorAll('.face').forEach(f => f.style.borderColor = c);
+            scene.appendChild(cube);
+        }
+    })();
+
+    // ===== 3D TILT =====
+    document.querySelectorAll('.tilt-3d').forEach(card => {
+        const inner = card.querySelector('.tilt-inner');
+        const shine = card.querySelector('.tilt-shine');
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -8;
+            const rotateY = ((x - centerX) / centerX) * 8;
+            inner.style.setProperty('--tilt-x', rotateX + 'deg');
+            inner.style.setProperty('--tilt-y', rotateY + 'deg');
+            if (shine) {
+                const pctX = (x / rect.width) * 100;
+                const pctY = (y / rect.height) * 100;
+                shine.style.setProperty('--shine-x', pctX + '%');
+                shine.style.setProperty('--shine-y', pctY + '%');
+                shine.style.opacity = '1';
+            }
+        });
+        card.addEventListener('mouseleave', () => {
+            inner.style.setProperty('--tilt-x', '0deg');
+            inner.style.setProperty('--tilt-y', '0deg');
+            if (shine) { shine.style.opacity = '0'; }
+        });
+    });
+
+    // ===== 3D PARALLAX HERO =====
+    const heroContent = document.querySelector('.hero-content');
+    if (heroContent) {
+        document.querySelector('.hero').addEventListener('mousemove', (e) => {
+            const rect = document.querySelector('.hero').getBoundingClientRect();
+            const x = (e.clientX / rect.width - 0.5) * 2;
+            const y = (e.clientY / rect.height - 0.5) * 2;
+            heroContent.style.transform = 'perspective(800px) rotateY(' + (x * 2) + 'deg) rotateX(' + (y * -2) + 'deg) translateZ(20px)';
+        });
+        document.querySelector('.hero').addEventListener('mouseleave', () => {
+            heroContent.style.transform = 'perspective(800px) rotateY(0deg) rotateX(0deg) translateZ(0px)';
+        });
+    }
+
+    // ===== CHAT BOT =====
+    const chatBtn = document.getElementById('chatBtn');
+    const chatWindow = document.getElementById('chatWindow');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+
+    function toggleChat() {
+        chatWindow.classList.toggle('open');
+        chatBtn.querySelector('.badge').style.display = 'none';
+    }
+
+    function addMessage(text, type) {
+        const msg = document.createElement('div');
+        msg.className = 'chat-msg ' + type;
+        msg.textContent = text;
+        chatMessages.appendChild(msg);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function sendMessage() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+        addMessage(text, 'user');
+        chatInput.value = '';
+        setTimeout(() => {
+            const replies = [
+                "Great choice! I can help you find the perfect property. Which city are you looking in?",
+                "Excellent! Let me connect you with our top property consultants. What's your budget range?",
+                "I understand. Would you like to schedule a free consultation with our experts?",
+                "Perfect! Our team will reach out within 24 hours with exclusive listings matching your criteria.",
+                "Thank you for your interest! You can also browse our featured properties above.",
+                "Did you know? Earth.com offers blockchain-verified listings for complete peace of mind."
+            ];
+            addMessage(replies[Math.floor(Math.random() * replies.length)], 'bot');
+        }, 800);
+    }
+
+    function sendQuick(text) {
+        addMessage(text, 'user');
+        setTimeout(() => {
+            const quickReplies = {
+                'Buy a property': "We have over 25,000 properties across Pakistan! Which city and budget range interests you?",
+                'Sell my home': "We'd love to help you sell! Click the 'Post Property' button in the menu to list your home for free.",
+                'Plot prices': "Plot prices vary by location. For example, 5 Marla in Bahria Town Lahore starts from PKR 85 Lakh. Which area are you interested in?",
+                'Mortgage help': "We partner with top banks for instant financing. Would you like a pre-approval check? It takes only 2 minutes!"
+            };
+            addMessage(quickReplies[text] || "Thank you! Our team will assist you shortly.", 'bot');
+        }, 600);
+    }
+
+    // ===== 360 SKYBOX VIEWER =====
+    const skyProperties = [
+        {
+            name: 'Royal Palm Villa - DHA Karachi',
+            faces: {
+                front: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920',
+                back: 'https://images.unsplash.com/photo-1600566753376-12c8ab7a75b3?w=1920',
+                right: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920',
+                left: 'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=1920',
+                top: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1920',
+                bottom: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920'
+            }
+        },
+        {
+            name: 'Skyline Penthouse - Gulberg Lahore',
+            faces: {
+                front: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920',
+                back: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920',
+                right: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920',
+                left: 'https://images.unsplash.com/photo-1600566753376-12c8ab7a75b3?w=1920',
+                top: 'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=1920',
+                bottom: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1920'
+            }
+        },
+        {
+            name: 'Hill View Estate - F-7 Islamabad',
+            faces: {
+                front: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920',
+                back: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1920',
+                right: 'https://images.unsplash.com/photo-1600566753376-12c8ab7a75b3?w=1920',
+                left: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920',
+                top: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=1920',
+                bottom: 'https://images.unsplash.com/photo-1600573472550-8090b5e0745e?w=1920'
+            }
+        }
+    ];
+    let skyCurrent = 0;
+    let skyRotX = 0, skyRotY = 0;
+    let skyFov = 1;
+    let skyDragging = false;
+    let skyLastX = 0, skyLastY = 0;
+    let skyVelX = 0, skyVelY = 0;
+    let skyAnimId = null;
+
+    function openView360(index) {
+        skyCurrent = index;
+        skyRotX = 0; skyRotY = 0;
+        skyFov = 1;
+        document.getElementById('view360').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        buildSkybox(index);
+        updateFov();
+        buildCompass();
+        if (skyAnimId) cancelAnimationFrame(skyAnimId);
+        skyInertia();
+    }
+    function closeView360() {
+        document.getElementById('view360').classList.remove('open');
+        document.body.style.overflow = '';
+        if (skyAnimId) cancelAnimationFrame(skyAnimId);
+    }
+    function buildSkybox(index) {
+        const scene = document.getElementById('skyboxScene');
+        const prop = skyProperties[index];
+        document.getElementById('view360Title').textContent = prop.name;
+        scene.innerHTML = '';
+        const faces = ['front','back','right','left','top','bottom'];
+        faces.forEach(f => {
+            const div = document.createElement('div');
+            div.className = 'cube-face ' + f;
+            div.style.backgroundImage = "url('" + prop.faces[f] + "')";
+            scene.appendChild(div);
+        });
+        applySkyTransform();
+    }
+    function applySkyTransform() {
+        const scene = document.getElementById('skyboxScene');
+        scene.style.transform = 'rotateX(' + skyRotX + 'deg) rotateY(' + skyRotY + 'deg) scale(' + skyFov + ')';
+    }
+    function updateFov() {
+        const ind = document.getElementById('fovIndicator');
+        const pct = Math.min(100, Math.max(20, skyFov * 60));
+        ind.style.height = pct + '%';
+    }
+    function buildCompass() {
+        const compass = document.getElementById('view360Compass');
+        compass.innerHTML = '';
+        for (let i = 0; i < 36; i++) {
+            const s = document.createElement('span');
+            s.dataset.i = i;
+            compass.appendChild(s);
+        }
+    }
+    function updateCompass() {
+        const spans = document.querySelectorAll('#view360Compass span');
+        const idx = Math.round((( -skyRotY % 360 + 360) % 360) / 10) % 36;
+        spans.forEach((s, i) => s.classList.toggle('active', i === idx));
+    }
+    function skyStartDrag(e) {
+        skyDragging = true;
+        skyLastX = e.clientX;
+        skyLastY = e.clientY;
+        skyVelX = 0; skyVelY = 0;
+        if (skyAnimId) cancelAnimationFrame(skyAnimId);
+    }
+    function skyDrag(e) {
+        if (!skyDragging) return;
+        const dx = e.clientX - skyLastX;
+        const dy = e.clientY - skyLastY;
+        skyRotY += dx * 0.3;
+        skyRotX += dy * -0.3;
+        skyRotX = Math.max(-90, Math.min(90, skyRotX));
+        skyLastX = e.clientX;
+        skyLastY = e.clientY;
+        skyVelX = dx * 0.3;
+        skyVelY = dy * -0.3;
+        applySkyTransform();
+        updateCompass();
+    }
+    function skyEndDrag() {
+        if (skyDragging) {
+            skyDragging = false;
+            if (Math.abs(skyVelX) > 0.5 || Math.abs(skyVelY) > 0.5) {
+                skyInertia();
+            }
+        }
+    }
+    function skyInertia() {
+        skyVelX *= 0.95;
+        skyVelY *= 0.95;
+        if (Math.abs(skyVelX) < 0.01 && Math.abs(skyVelY) < 0.01) { return; }
+        skyRotY += skyVelX;
+        skyRotX += skyVelY;
+        skyRotX = Math.max(-90, Math.min(90, skyRotX));
+        applySkyTransform();
+        updateCompass();
+        skyAnimId = requestAnimationFrame(skyInertia);
+    }
+    function skyTouchStart(e) {
+        skyDragging = true;
+        skyLastX = e.touches[0].clientX;
+        skyLastY = e.touches[0].clientY;
+        skyVelX = 0; skyVelY = 0;
+        if (skyAnimId) cancelAnimationFrame(skyAnimId);
+        e.preventDefault();
+    }
+    function skyTouchMove(e) {
+        if (!skyDragging) return;
+        const dx = e.touches[0].clientX - skyLastX;
+        const dy = e.touches[0].clientY - skyLastY;
+        skyRotY += dx * 0.3;
+        skyRotX += dy * -0.3;
+        skyRotX = Math.max(-90, Math.min(90, skyRotX));
+        skyLastX = e.touches[0].clientX;
+        skyLastY = e.touches[0].clientY;
+        skyVelX = dx * 0.3;
+        skyVelY = dy * -0.3;
+        applySkyTransform();
+        updateCompass();
+        e.preventDefault();
+    }
+    function skyZoom(e) {
+        e.preventDefault();
+        if (e.deltaY > 0) skyFov = Math.min(2, skyFov + 0.1);
+        else skyFov = Math.max(0.5, skyFov - 0.1);
+        applySkyTransform();
+        updateFov();
+    }
+    function skyZoomIn() {
+        skyFov = Math.max(0.5, skyFov - 0.15);
+        applySkyTransform();
+        updateFov();
+    }
+    function skyZoomOut() {
+        skyFov = Math.min(2, skyFov + 0.15);
+        applySkyTransform();
+        updateFov();
+    }
+
+    // ===== VIP PARTICLES =====
+    function burstVIPParticles() {
+        const colors = ['#D4AF37', '#F0D68A', '#87CEEB', '#55EFC4', '#FFD700', '#ADD8E6'];
+        for (let i = 0; i < 40; i++) {
+            const p = document.createElement('div');
+            p.className = 'vip-particle';
+            const size = 3 + Math.random() * 6;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.background = colors[Math.floor(Math.random() * colors.length)];
+            p.style.left = (40 + Math.random() * 20) + '%';
+            p.style.top = (40 + Math.random() * 20) + '%';
+            p.style.setProperty('--tx', (Math.random() - 0.5) * 400 + 'px');
+            p.style.setProperty('--ty', (Math.random() - 0.5) * 400 + 'px');
+            p.style.animationDuration = (1 + Math.random() * 1.5) + 's';
+            p.style.boxShadow = '0 0 6px ' + colors[Math.floor(Math.random() * colors.length)];
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 3000);
+        }
+    }
+
+    // Override openLogin and openSignup to add VIP burst
+    const origOpenLogin = window.openLogin;
+    const origOpenSignup = window.openSignup;
+
+    // ===== TOAST =====
+    function showToast(msg, isError) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = 'toast' + (isError ? ' error' : '');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    // ===== MODALS =====
+    function openLogin() {
+        document.getElementById('loginModal').classList.add('open');
+        setTimeout(() => burstVIPParticles(), 300);
+    }
+    function closeLogin() {
+        document.getElementById('loginModal').classList.remove('open');
+    }
+    function openSignup() {
+        closeLogin();
+        document.getElementById('signupModal').classList.add('open');
+        setTimeout(() => burstVIPParticles(), 300);
+    }
+    function closeSignup() {
+        document.getElementById('signupModal').classList.remove('open');
+    }
+    function showSignup() {
+        closeLogin();
+        openSignup();
+    }
+    function showLogin() {
+        closeSignup();
+        openLogin();
+    }
+    function openAddProperty() {
+        const user = localStorage.getItem('earth_user');
+        if (!user) {
+            showToast('Please sign in first to post a property', true);
+            openLogin();
+            return;
+        }
+        document.getElementById('addPropertyModal').classList.add('open');
+    }
+    function closeAddProperty() {
+        document.getElementById('addPropertyModal').classList.remove('open');
+    }
+
+    // Close modals on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                overlay.classList.remove('open');
+            }
+        });
+    });
+
+    // ===== LOGIN =====
+    function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const pass = document.getElementById('loginPassword').value;
+        const users = JSON.parse(localStorage.getItem('earth_users') || '[]');
+        const user = users.find(u => u.email === email && u.password === pass);
+        if (user) {
+            localStorage.setItem('earth_user', JSON.stringify(user));
+            closeLogin();
+            showToast('Welcome back, ' + user.fname + '! You are now signed in.');
+            updateNavbar();
+        } else {
+            showToast('Invalid email or password. Please try again.', true);
+        }
+    }
+
+    // ===== SIGNUP =====
+    function handleSignup(e) {
+        e.preventDefault();
+        const fname = document.getElementById('signupFname').value;
+        const lname = document.getElementById('signupLname').value;
+        const email = document.getElementById('signupEmail').value;
+        const phone = document.getElementById('signupPhone').value;
+        const pass = document.getElementById('signupPass').value;
+        const confirm = document.getElementById('signupConfirm').value;
+
+        if (pass !== confirm) {
+            showToast('Passwords do not match!', true);
+            return;
+        }
+
+        const users = JSON.parse(localStorage.getItem('earth_users') || '[]');
+        if (users.find(u => u.email === email)) {
+            showToast('An account with this email already exists!', true);
+            return;
+        }
+
+        const newUser = { fname, lname, email, phone, password: pass };
+        users.push(newUser);
+        localStorage.setItem('earth_users', JSON.stringify(users));
+        localStorage.setItem('earth_user', JSON.stringify(newUser));
+        closeSignup();
+        showToast('Account created successfully! Welcome to Earth.com, ' + fname + '!');
+        updateNavbar();
+    }
+
+    // ===== ADD PROPERTY =====
+    function handleAddProperty(e) {
+        e.preventDefault();
+        const user = JSON.parse(localStorage.getItem('earth_user'));
+        if (!user) {
+            showToast('Please sign in first!', true);
+            openLogin();
+            return;
+        }
+        const property = {
+            id: Date.now(),
+            owner: user.email,
+            ownerName: user.fname + ' ' + user.lname,
+            type: document.getElementById('propType').value,
+            purpose: document.getElementById('propPurpose').value,
+            title: document.getElementById('propTitle').value,
+            city: document.getElementById('propCity').value,
+            price: document.getElementById('propPrice').value,
+            beds: document.getElementById('propBeds').value,
+            baths: document.getElementById('propBaths').value,
+            area: document.getElementById('propArea').value,
+            desc: document.getElementById('propDesc').value,
+            contact: document.getElementById('propContact').value,
+            date: new Date().toLocaleDateString()
+        };
+        const properties = JSON.parse(localStorage.getItem('earth_properties') || '[]');
+        properties.unshift(property);
+        localStorage.setItem('earth_properties', JSON.stringify(properties));
+        closeAddProperty();
+        document.querySelector('#addPropertyModal form').reset();
+        showToast('&#9989; Your property has been listed successfully! Our team will verify and publish it shortly.');
+    }
+
+    // ===== UPDATE NAVBAR =====
+    function updateNavbar() {
+        const user = JSON.parse(localStorage.getItem('earth_user'));
+        const loginBtn = document.getElementById('loginBtnNav');
+        if (user) {
+            loginBtn.textContent = user.fname;
+            loginBtn.href = '#';
+            loginBtn.onclick = function(e) {
+                e.preventDefault();
+                const logout = confirm('Sign out of Earth.com?');
+                if (logout) {
+                    localStorage.removeItem('earth_user');
+                    updateNavbar();
+                    showToast('You have been signed out.');
+                }
+            };
+        } else {
+            loginBtn.textContent = 'Login';
+            loginBtn.href = '#';
+            loginBtn.onclick = function(e) {
+                e.preventDefault();
+                openLogin();
+            };
+        }
+    }
+    updateNavbar();
+</script>
+
+</body>
+</html>
